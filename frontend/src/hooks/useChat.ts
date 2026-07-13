@@ -6,8 +6,6 @@ import type { ChatMessage } from "../types/chat";
 
 
 
-
-
 const STORAGE_KEY = "medha_chat_history";
 
 const MAX_MESSAGES = 100;
@@ -17,10 +15,7 @@ const MAX_MESSAGES = 100;
 
 
 
-
-
 export function useChat() {
-
 
 
 
@@ -37,7 +32,6 @@ export function useChat() {
 
 
 
-
         if(savedMessages){
 
 
@@ -47,20 +41,29 @@ export function useChat() {
                 return JSON.parse(savedMessages);
 
 
+
             }
 
             catch(error){
 
 
+
                 console.error(
+
                     "Failed to load chat history:",
+
                     error
+
                 );
+
 
 
                 localStorage.removeItem(
+
                     STORAGE_KEY
+
                 );
+
 
 
             }
@@ -71,14 +74,11 @@ export function useChat() {
 
 
 
-
         return [];
 
 
 
     });
-
-
 
 
 
@@ -102,11 +102,22 @@ export function useChat() {
 
 
 
-        const limitedMessages = messages.slice(
+        const cleanMessages = messages.filter(
+
+            (message)=> !message.isTyping
+
+        );
+
+
+
+
+
+        const limitedMessages = cleanMessages.slice(
 
             -MAX_MESSAGES
 
         );
+
 
 
 
@@ -119,6 +130,8 @@ export function useChat() {
             JSON.stringify(limitedMessages)
 
         );
+
+
 
 
 
@@ -135,11 +148,12 @@ export function useChat() {
 
 
 
+
     async function sendUserMessage(
 
-        content: string
+        content:string
 
-    ) {
+    ){
 
 
 
@@ -161,7 +175,7 @@ export function useChat() {
 
 
 
-            timestamp: Date.now(),
+            timestamp:Date.now(),
 
 
 
@@ -174,7 +188,8 @@ export function useChat() {
 
 
 
-        const conversation = [
+
+        const updatedConversation = [
 
 
 
@@ -193,8 +208,14 @@ export function useChat() {
 
 
 
-        setMessages(conversation);
 
+        setMessages(updatedConversation);
+
+
+
+
+
+        setIsLoading(true);
 
 
 
@@ -207,7 +228,7 @@ export function useChat() {
 
 
 
-            id: crypto.randomUUID(),
+            id:crypto.randomUUID(),
 
 
 
@@ -235,28 +256,17 @@ export function useChat() {
 
 
 
-
-
         setMessages([
 
 
 
-            ...conversation,
+            ...updatedConversation,
 
             typingMessage
 
 
 
         ]);
-
-
-
-
-
-
-
-
-        setIsLoading(true);
 
 
 
@@ -272,16 +282,26 @@ export function useChat() {
 
 
 
-            const aiResponse = await sendMessage(
 
+            const historyForAI = updatedConversation.filter(
 
+                (message)=>
 
-                conversation
-
-
+                    !message.isTyping
 
             );
 
+
+
+
+
+
+
+            const aiResponse = await sendMessage(
+
+                historyForAI
+
+            );
 
 
 
@@ -323,30 +343,21 @@ export function useChat() {
 
 
 
-
-            setMessages((previous) =>
-
+            setMessages((previous)=>
 
 
-                previous.map((message) =>
+
+                previous.map((message)=>
 
 
 
                     message.isTyping
 
-
-
                     ?
-
-
 
                     assistantMessage
 
-
-
                     :
-
-
 
                     message
 
@@ -365,9 +376,11 @@ export function useChat() {
 
 
 
+
         }
 
         catch(error){
+
 
 
 
@@ -387,7 +400,8 @@ export function useChat() {
 
 
 
-            const errorMessage: ChatMessage = {
+
+            const errorMessage:ChatMessage = {
 
 
 
@@ -423,29 +437,21 @@ export function useChat() {
 
 
 
-            setMessages((previous) =>
+            setMessages((previous)=>
 
 
 
-                previous.map((message) =>
+                previous.map((message)=>
 
 
 
                     message.isTyping
 
-
-
                     ?
-
-
 
                     errorMessage
 
-
-
                     :
-
-
 
                     message
 
@@ -456,6 +462,9 @@ export function useChat() {
 
 
             );
+
+
+
 
 
 
@@ -470,7 +479,6 @@ export function useChat() {
 
 
         }
-
 
 
 

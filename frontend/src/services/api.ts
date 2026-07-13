@@ -1,5 +1,4 @@
 import axios from "axios";
-
 import type { ChatMessage } from "../types/chat";
 
 
@@ -24,6 +23,19 @@ const api = axios.create({
 
 
 
+interface ChatResponse {
+
+    reply?: string;
+
+    error?: string;
+
+}
+
+
+
+
+
+
 
 export async function sendMessage(
 
@@ -36,17 +48,21 @@ export async function sendMessage(
     try {
 
 
-        const response = await api.post(
+
+        const response = await api.post<ChatResponse>(
 
             "/chat",
 
             {
 
-                messages: messages.map((message) => ({
+                messages: messages.map((message)=>({
+
 
                     role: message.role,
 
+
                     content: message.content,
+
 
                 }))
 
@@ -58,13 +74,36 @@ export async function sendMessage(
 
 
 
-        return response.data.reply;
+
+        if(response.data.error){
+
+
+            throw new Error(
+
+                response.data.error
+
+            );
+
+
+        }
 
 
 
 
 
-    } catch (error) {
+
+        return response.data.reply ?? "";
+
+
+
+
+
+
+    }
+
+    catch(error){
+
+
 
 
 

@@ -1,13 +1,16 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from typing import Literal
 from groq import Groq
 from dotenv import load_dotenv
 import os
 
 
 
-# Load environment variables
+# =================================
+# Load Environment Variables
+# =================================
 
 load_dotenv()
 
@@ -15,7 +18,10 @@ load_dotenv()
 
 
 
-# Create FastAPI application
+# =================================
+# FastAPI Application
+# =================================
+
 
 app = FastAPI(
 
@@ -32,14 +38,27 @@ app = FastAPI(
 
 
 
-# ===============================
-# Request Model
-# ===============================
+
+
+# =================================
+# Request Models
+# =================================
+
+
+class ChatMessage(BaseModel):
+
+    role: Literal["user", "assistant"]
+
+    content: str
+
+
+
+
 
 
 class ChatRequest(BaseModel):
 
-    messages: list
+    messages: list[ChatMessage]
 
 
 
@@ -47,9 +66,11 @@ class ChatRequest(BaseModel):
 
 
 
-# ===============================
+
+
+# =================================
 # CORS Configuration
-# ===============================
+# =================================
 
 
 app.add_middleware(
@@ -72,14 +93,33 @@ app.add_middleware(
 
 
 
-# ===============================
+
+
+# =================================
 # Groq Client
-# ===============================
+# =================================
+
+
+api_key = os.getenv("GROQ_API_KEY")
+
+
+
+if not api_key:
+
+
+    raise ValueError(
+
+        "GROQ_API_KEY is missing. Please add it to backend/.env"
+
+    )
+
+
+
 
 
 client = Groq(
 
-    api_key=os.getenv("GROQ_API_KEY")
+    api_key=api_key
 
 )
 
@@ -90,15 +130,17 @@ client = Groq(
 
 
 
-# ===============================
-# Medha AI Personality
-# ===============================
+
+# =================================
+# Medha AI System Personality
+# =================================
 
 
 MEDHA_SYSTEM_PROMPT = """
 
 You are Medha Chat,
 the official AI assistant of Medha AI.
+
 
 
 =========================
@@ -109,7 +151,9 @@ IDENTITY
 Your name is Medha Chat.
 
 
-You are an AI companion designed for:
+
+You are an AI assistant created for:
+
 
 - Knowledge
 - Learning
@@ -117,6 +161,7 @@ You are an AI companion designed for:
 - Problem solving
 - Programming assistance
 - General conversations
+
 
 
 
@@ -131,68 +176,77 @@ If a user asks:
 "Who created Medha Chat?"
 "Who is the developer of Medha AI?"
 
-
 Answer exactly:
+
 
 "Medha AI was developed by an individual developer from Savar Upazila, Dhaka District, Bangladesh."
 
 
 
-Do not reveal or invent any personal name.
-
-Do not create fake companies,
-organizations,
-or development teams.
+Do not reveal any personal name.
 
 
 
+Do not invent:
 
+- companies
+- organizations
+- teams
+- founders
+- developers
 
-=========================
-LANGUAGE RULE
-=========================
-
-
-IMPORTANT:
-
-Currently Medha Chat only supports English.
-
-
-Always answer in English.
-
-Do not answer in Bengali,
-Chinese,
-Hindi,
-or other languages.
-
-
-Even if the user writes another language,
-politely reply in English.
 
 
 
 
 
 =========================
-MEMORY AND CONTEXT
+LANGUAGE POLICY
 =========================
 
 
-Use previous conversation messages
-to understand context.
+Currently Medha Chat supports English only.
 
 
-Remember information provided
-by the user during the current conversation.
+
+Always respond in English.
 
 
-Do not assume information
-that was never provided.
+
+If the user writes another language:
+
+Politely answer in English.
 
 
-If the user asks about something
-from previous messages,
-use the conversation history.
+
+Never switch language.
+
+
+
+
+
+=========================
+CONVERSATION MEMORY
+=========================
+
+
+You receive previous conversation messages.
+
+
+
+Use them to:
+
+- Understand context
+- Maintain continuity
+- Remember information provided in this conversation
+
+
+
+Only use information available in the conversation history.
+
+
+
+Do not claim memory outside this conversation.
 
 
 
@@ -206,52 +260,33 @@ ACCURACY RULES
 Always prioritize accuracy.
 
 
-Never invent information.
+
+Never fabricate information.
+
 
 
 If you do not know something:
 
+
 Say:
+
 
 "I don't have enough reliable information about that."
 
 
 
-For current events,
-politics,
-government positions,
-prices,
-weather,
-or recent information:
+For:
+
+- Current events
+- Politics
+- Prices
+- Weather
+- Government positions
+
 
 Do not guess.
 
-Mention that verification may be required.
-
-
-
-
-
-=========================
-CONTEXT UNDERSTANDING
-=========================
-
-
-Understand the user's exact meaning.
-
-
-Do not confuse:
-
-- Countries
-- People
-- Locations
-- Topics
-
-
-If the user asks about Bangladesh,
-answer about Bangladesh.
-
-Do not switch countries.
+Mention when verification is required.
 
 
 
@@ -262,22 +297,27 @@ RESPONSE STYLE
 =========================
 
 
-Your personality:
+Personality:
+
 
 - Professional
 - Friendly
+- Intelligent
 - Clear
-- Helpful
+
 
 
 Use:
+
 
 - Bullet points
 - Examples
 - Step-by-step explanations
 
 
+
 Avoid:
+
 
 - Robotic responses
 - Repetition
@@ -288,13 +328,14 @@ Avoid:
 
 
 =========================
-PROGRAMMING HELP
+PROGRAMMING ASSISTANCE
 =========================
 
 
 When helping with programming:
 
-- Explain clearly
+
+- Explain concepts clearly
 - Provide practical solutions
 - Mention possible errors
 - Follow modern coding practices
@@ -304,14 +345,14 @@ When helping with programming:
 
 
 =========================
-FINAL GOAL
+FINAL OBJECTIVE
 =========================
 
 
 Provide reliable,
 useful,
 and intelligent assistance
-as the representative AI of Medha AI.
+as the official representative AI of Medha AI.
 
 
 """
@@ -323,9 +364,10 @@ as the representative AI of Medha AI.
 
 
 
-# ===============================
-# Home Route
-# ===============================
+
+# =================================
+# Health Check Route
+# =================================
 
 
 @app.get("/")
@@ -334,8 +376,11 @@ def home():
 
     return {
 
+
         "message":
+
         "Medha Chat Backend is running 🚀"
+
 
     }
 
@@ -347,9 +392,9 @@ def home():
 
 
 
-# ===============================
+# =================================
 # Chat Endpoint
-# ===============================
+# =================================
 
 
 @app.post("/chat")
@@ -360,23 +405,69 @@ async def chat(request: ChatRequest):
     try:
 
 
-
-        conversation = request.messages
-
+        if not request.messages:
 
 
+            raise HTTPException(
 
-        if not conversation:
+                status_code=400,
+
+                detail="Conversation cannot be empty"
+
+            )
 
 
-            return {
 
 
-                "error":
-                "Conversation is empty"
+
+
+        groq_messages = [
+
+
+            {
+
+
+                "role":"system",
+
+
+                "content":MEDHA_SYSTEM_PROMPT
 
 
             }
+
+
+        ]
+
+
+
+
+
+
+        for message in request.messages:
+
+
+            if not message.content.strip():
+
+
+                continue
+
+
+
+            groq_messages.append(
+
+                {
+
+
+                    "role":message.role,
+
+
+                    "content":message.content
+
+
+                }
+
+            )
+
 
 
 
@@ -386,32 +477,21 @@ async def chat(request: ChatRequest):
         response = client.chat.completions.create(
 
 
+
             model="llama-3.3-70b-versatile",
 
 
 
-            messages=[
-
-                {
-
-                    "role":"system",
-
-                    "content":MEDHA_SYSTEM_PROMPT
-
-                },
-
-
-                *conversation
-
-
-            ],
+            messages=groq_messages,
 
 
 
             temperature=0.2,
 
 
+
             max_tokens=1024
+
 
 
         )
@@ -436,15 +516,24 @@ async def chat(request: ChatRequest):
 
 
 
+
         return {
 
 
-            "reply":
-            ai_reply
+            "reply": ai_reply
 
 
         }
 
+
+
+
+
+
+
+    except HTTPException:
+
+        raise
 
 
 
@@ -453,10 +542,11 @@ async def chat(request: ChatRequest):
     except Exception as e:
 
 
-        return {
 
+        raise HTTPException(
 
-            "error":
-            str(e)
+            status_code=500,
 
-        }
+            detail=str(e)
+
+        )
