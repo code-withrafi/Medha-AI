@@ -1,0 +1,39 @@
+# =========================
+# Frontend (React + Vite)
+# =========================
+
+frontend/node_modules/
+frontend/dist/
+
+
+# =========================
+# Backend (FastAPI)
+# =========================
+
+backend/__pycache__/
+backend/.venv/
+backend/venv/
+
+
+# =========================
+# Environment Variables
+# =========================
+
+.env
+backend/.env
+frontend/.env
+
+
+# =========================
+# IDE
+# =========================
+
+.vscode/
+
+
+# =========================
+# OS Files
+# =========================
+
+.DS_Store
+Thumbs.db
