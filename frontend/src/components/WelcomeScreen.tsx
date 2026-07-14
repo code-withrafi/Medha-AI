@@ -2,10 +2,68 @@ import logo from "../assets/logo.png";
 
 
 
-function WelcomeScreen() {
+interface WelcomeScreenProps {
+
+    onSuggestionClick: (message: string) => void;
+
+}
+
+
+
+
+
+
+
+function WelcomeScreen({
+
+    onSuggestionClick
+
+}: WelcomeScreenProps) {
+
+
+
+
+    const suggestions = [
+
+
+        {
+            title: "Explain Machine Learning",
+            icon: "🧠",
+            prompt: "Explain machine learning in a simple way"
+        },
+
+
+        {
+            title: "Debug My Code",
+            icon: "💻",
+            prompt: "Help me debug my code"
+        },
+
+
+        {
+            title: "Generate Ideas",
+            icon: "💡",
+            prompt: "Give me creative business ideas"
+        },
+
+
+        {
+            title: "Learn Something",
+            icon: "📚",
+            prompt: "Explain any topic step by step"
+        }
+
+
+    ];
+
+
+
+
+
 
 
     return (
+
 
 
         <div
@@ -18,6 +76,7 @@ function WelcomeScreen() {
             justify-center
             px-6
             text-center
+            animate-fadeIn
             "
 
         >
@@ -25,20 +84,44 @@ function WelcomeScreen() {
 
 
 
+
+
+
             {/* Logo */}
+
 
 
             <div
 
                 className="
-                w-24
-                h-24
-                sm:w-28
-                sm:h-28
+                relative
+                w-28
+                h-28
+                sm:w-32
+                sm:h-32
                 mb-6
                 "
 
             >
+
+
+
+                <div
+
+                    className="
+                    absolute
+                    inset-0
+                    rounded-full
+                    bg-[rgb(var(--card-color))]
+                    blur-xl
+                    opacity-50
+                    animate-pulse
+                    "
+
+                />
+
+
+
 
 
                 <img
@@ -48,15 +131,20 @@ function WelcomeScreen() {
                     alt="Medha AI"
 
                     className="
+                    relative
                     w-full
                     h-full
                     object-contain
+                    drop-shadow-lg
                     "
 
                 />
 
 
+
             </div>
+
+
 
 
 
@@ -72,14 +160,15 @@ function WelcomeScreen() {
 
                 className="
                 text-3xl
-                sm:text-4xl
+                sm:text-5xl
                 font-bold
-                mb-3
+                tracking-tight
+                mb-4
                 "
 
             >
 
-                Welcome to Medha AI
+                Welcome to Medha Chat
 
 
             </h1>
@@ -91,7 +180,8 @@ function WelcomeScreen() {
 
 
 
-            {/* Description */}
+
+            {/* Subtitle */}
 
 
 
@@ -101,14 +191,14 @@ function WelcomeScreen() {
                 max-w-xl
                 opacity-70
                 text-sm
-                sm:text-base
+                sm:text-lg
                 leading-relaxed
                 "
 
             >
 
-                Your intelligent AI companion for
-                learning, creativity, coding,
+                Your AI companion for
+                learning, creativity
                 and problem solving.
 
             </p>
@@ -120,19 +210,20 @@ function WelcomeScreen() {
 
 
 
-            {/* Suggestions */}
+
+            {/* Suggestion Cards */}
 
 
 
             <div
 
                 className="
-                mt-8
+                mt-10
                 grid
                 grid-cols-1
                 sm:grid-cols-2
-                gap-3
-                max-w-lg
+                gap-4
+                max-w-2xl
                 w-full
                 "
 
@@ -140,38 +231,133 @@ function WelcomeScreen() {
 
 
 
+                {
 
-
-                <SuggestionCard
-
-                    text="Explain machine learning"
-
-                />
+                    suggestions.map((item)=>(
 
 
 
-                <SuggestionCard
-
-                    text="Help me debug code"
-
-                />
+                        <button
 
 
-
-                <SuggestionCard
-
-                    text="Create business ideas"
-
-                />
+                            key={item.title}
 
 
 
-                <SuggestionCard
+                            onClick={()=>
 
-                    text="Explain any topic"
+                                onSuggestionClick(
+                                    item.prompt
+                                )
 
-                />
+                            }
 
+
+
+                            className="
+                            group
+                            text-left
+                            rounded-2xl
+                            px-5
+                            py-4
+                            bg-[rgb(var(--card-color))]
+                            transition
+                            duration-300
+                            hover:-translate-y-1
+                            hover:shadow-lg
+                            "
+
+                        >
+
+
+
+                            <div
+
+                                className="
+                                flex
+                                items-center
+                                gap-3
+                                "
+
+                            >
+
+
+
+                                <span
+
+                                    className="
+                                    text-2xl
+                                    "
+
+                                >
+
+                                    {item.icon}
+
+
+                                </span>
+
+
+
+
+
+                                <div>
+
+
+
+                                    <h3
+
+                                        className="
+                                        font-semibold
+                                        text-sm
+                                        sm:text-base
+                                        "
+
+                                    >
+
+                                        {item.title}
+
+
+                                    </h3>
+
+
+
+
+
+                                    <p
+
+                                        className="
+                                        text-xs
+                                        opacity-60
+                                        mt-1
+                                        "
+
+                                    >
+
+                                        Try asking Medha
+
+
+                                    </p>
+
+
+
+                                </div>
+
+
+
+
+                            </div>
+
+
+
+
+
+                        </button>
+
+
+
+                    ))
+
+                }
 
 
 
@@ -181,7 +367,10 @@ function WelcomeScreen() {
 
 
 
+
+
         </div>
+
 
 
     );
@@ -190,48 +379,6 @@ function WelcomeScreen() {
 }
 
 
-
-
-
-
-function SuggestionCard({
-
-    text
-
-}: {
-
-    text:string
-
-}) {
-
-
-    return (
-
-
-        <div
-
-            className="
-            rounded-xl
-            px-4
-            py-3
-            bg-[rgb(var(--card-color))]
-            text-sm
-            cursor-default
-            hover:opacity-80
-            transition
-            "
-
-        >
-
-            {text}
-
-
-        </div>
-
-
-    );
-
-}
 
 
 

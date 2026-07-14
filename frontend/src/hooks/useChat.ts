@@ -1,12 +1,28 @@
-import { useEffect, useState } from "react";
+import { 
+    useEffect,
+    useState
+} from "react";
 
-import { sendMessage } from "../services/api";
+
+import { 
+    sendMessage,
+    generateChatTitle
+} from "../services/api";
+
 
 import type { ChatMessage } from "../types/chat";
 
+import type { ChatSession } from "../types/chatSession";
 
 
-const STORAGE_KEY = "medha_chat_history";
+
+
+
+
+
+const STORAGE_KEY = "medha_chat_sessions";
+
+const ACTIVE_SESSION_KEY = "medha_active_session";
 
 const MAX_MESSAGES = 100;
 
@@ -15,15 +31,122 @@ const MAX_MESSAGES = 100;
 
 
 
-export function useChat() {
 
 
 
-    const [messages, setMessages] = useState<ChatMessage[]>(() => {
+function createSession():ChatSession{
+
+
+    return{
+
+
+        id:crypto.randomUUID(),
+
+
+        title:"New Chat",
+
+
+        messages:[],
+
+
+        createdAt:Date.now(),
+
+
+        updatedAt:Date.now(),
+
+
+        preview:""
+
+
+    };
+
+
+}
 
 
 
-        const savedMessages = localStorage.getItem(
+
+
+
+
+
+
+function getPreview(
+
+    messages:ChatMessage[]
+
+){
+
+
+
+    const lastUserMessage =
+
+    [...messages]
+
+    .reverse()
+
+    .find(
+
+        message=>
+
+        message.role==="user"
+
+    );
+
+
+
+
+
+    return (
+
+        lastUserMessage
+
+        ?.content
+
+        .slice(
+
+            0,
+
+            60
+
+        )
+
+        ||
+
+        ""
+
+    );
+
+
+}
+
+
+
+
+
+
+
+
+
+export function useChat(){
+
+
+
+
+
+
+
+    const [
+
+        sessions,
+
+        setSessions
+
+    ] = useState<ChatSession[]>(()=>{
+
+
+
+        const saved = localStorage.getItem(
 
             STORAGE_KEY
 
@@ -32,30 +155,21 @@ export function useChat() {
 
 
 
-        if(savedMessages){
+
+        if(saved){
 
 
-            try {
+
+            try{
 
 
-                return JSON.parse(savedMessages);
+                return JSON.parse(saved);
 
 
 
             }
 
-            catch(error){
-
-
-
-                console.error(
-
-                    "Failed to load chat history:",
-
-                    error
-
-                );
-
+            catch{
 
 
                 localStorage.removeItem(
@@ -63,7 +177,6 @@ export function useChat() {
                     STORAGE_KEY
 
                 );
-
 
 
             }
@@ -74,7 +187,14 @@ export function useChat() {
 
 
 
-        return [];
+
+
+
+        return [
+
+            createSession()
+
+        ];
 
 
 
@@ -86,56 +206,281 @@ export function useChat() {
 
 
 
-    const [isLoading, setIsLoading] = useState(false);
 
 
 
 
 
+    const [
+
+        activeSessionId,
+
+        setActiveSessionId
+
+    ] = useState<string>(()=>{
 
 
+        return (
 
+            localStorage.getItem(
 
-    // Save chat history
+                ACTIVE_SESSION_KEY
 
-    useEffect(() => {
+            )
 
+            ||
 
-
-        const cleanMessages = messages.filter(
-
-            (message)=> !message.isTyping
-
-        );
-
-
-
-
-
-        const limitedMessages = cleanMessages.slice(
-
-            -MAX_MESSAGES
+            ""
 
         );
 
 
+    });
 
 
+
+
+
+
+
+
+
+    const [
+
+        isLoading,
+
+        setIsLoading
+
+    ] = useState(false);
+
+
+
+
+
+
+
+
+
+    const activeSession = sessions.find(
+
+        session=>
+
+        session.id===activeSessionId
+
+    );
+
+
+
+
+
+
+
+    const messages =
+
+    activeSession?.messages ?? [];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    useEffect(()=>{
+
+
+        if(
+
+            !activeSessionId &&
+
+            sessions.length
+
+        ){
+
+
+
+            setActiveSessionId(
+
+                sessions[0].id
+
+            );
+
+
+        }
+
+
+
+    },[sessions,activeSessionId]);
+
+
+
+
+
+
+
+
+
+
+
+
+    useEffect(()=>{
 
 
         localStorage.setItem(
 
             STORAGE_KEY,
 
-            JSON.stringify(limitedMessages)
+            JSON.stringify(
+
+                sessions
+
+            )
 
         );
 
 
 
+    },[sessions]);
 
 
-    }, [messages]);
+
+
+
+
+
+
+
+
+
+
+    useEffect(()=>{
+
+
+        localStorage.setItem(
+
+            ACTIVE_SESSION_KEY,
+
+            activeSessionId
+
+        );
+
+
+    },[activeSessionId]);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function updateMessages(
+
+        sessionId:string,
+
+        newMessages:ChatMessage[]
+
+    ){
+
+
+
+
+
+        setSessions(prev=>
+
+
+
+            prev.map(session=>
+
+
+
+                session.id===sessionId
+
+
+
+                ?
+
+
+
+                {
+
+
+                    ...session,
+
+
+                    messages:
+
+                    newMessages
+
+                    .filter(
+
+                        msg=>
+
+                        !msg.isTyping
+
+                    )
+
+                    .slice(
+
+                        -MAX_MESSAGES
+
+                    ),
+
+
+
+
+                    preview:
+
+                    getPreview(
+
+                        newMessages
+
+                    ),
+
+
+
+                    updatedAt:
+
+                    Date.now()
+
+
+                }
+
+
+
+                :
+
+
+
+                session
+
+
+
+            )
+
+
+
+        );
+
+
+
+    }
+
+
 
 
 
@@ -157,13 +502,29 @@ export function useChat() {
 
 
 
+        if(
+
+            !activeSession ||
+
+            !content.trim()
+
+        )
+
+            return;
 
 
-        const userMessage: ChatMessage = {
 
 
 
-            id: crypto.randomUUID(),
+
+
+
+
+        const userMessage:ChatMessage={
+
+
+
+            id:crypto.randomUUID(),
 
 
 
@@ -171,11 +532,15 @@ export function useChat() {
 
 
 
-            content,
+            content:content.trim(),
 
 
 
             timestamp:Date.now(),
+
+
+
+            sessionId:activeSession.id
 
 
 
@@ -187,17 +552,11 @@ export function useChat() {
 
 
 
-
-
-        const updatedConversation = [
-
-
+        const conversation=[
 
             ...messages,
 
             userMessage
-
-
 
         ];
 
@@ -207,310 +566,25 @@ export function useChat() {
 
 
 
+        updateMessages(
 
+            activeSession.id,
 
-        setMessages(updatedConversation);
+            conversation
 
+        );
 
 
 
 
-        setIsLoading(true);
 
 
 
+        await generateAIResponse(
 
+            activeSession.id,
 
-
-
-
-        const typingMessage: ChatMessage = {
-
-
-
-            id:crypto.randomUUID(),
-
-
-
-            role:"assistant",
-
-
-
-            content:"",
-
-
-
-            timestamp:Date.now(),
-
-
-
-            isTyping:true,
-
-
-
-        };
-
-
-
-
-
-
-
-        setMessages([
-
-
-
-            ...updatedConversation,
-
-            typingMessage
-
-
-
-        ]);
-
-
-
-
-
-
-
-
-
-        try {
-
-
-
-
-
-
-            const historyForAI = updatedConversation.filter(
-
-                (message)=>
-
-                    !message.isTyping
-
-            );
-
-
-
-
-
-
-
-            const aiResponse = await sendMessage(
-
-                historyForAI
-
-            );
-
-
-
-
-
-
-
-
-            const assistantMessage: ChatMessage = {
-
-
-
-                id:crypto.randomUUID(),
-
-
-
-                role:"assistant",
-
-
-
-                content:aiResponse,
-
-
-
-                timestamp:Date.now(),
-
-
-
-                isTyping:false,
-
-
-
-            };
-
-
-
-
-
-
-
-
-            setMessages((previous)=>
-
-
-
-                previous.map((message)=>
-
-
-
-                    message.isTyping
-
-                    ?
-
-                    assistantMessage
-
-                    :
-
-                    message
-
-
-
-                )
-
-
-
-            );
-
-
-
-
-
-
-
-
-
-        }
-
-        catch(error){
-
-
-
-
-
-
-            console.error(
-
-                "Chat Error:",
-
-                error
-
-            );
-
-
-
-
-
-
-
-
-            const errorMessage:ChatMessage = {
-
-
-
-                id:crypto.randomUUID(),
-
-
-
-                role:"assistant",
-
-
-
-                content:
-
-                "Sorry, I could not connect to Medha Chat right now.",
-
-
-
-                timestamp:Date.now(),
-
-
-
-                isTyping:false,
-
-
-
-            };
-
-
-
-
-
-
-
-
-
-            setMessages((previous)=>
-
-
-
-                previous.map((message)=>
-
-
-
-                    message.isTyping
-
-                    ?
-
-                    errorMessage
-
-                    :
-
-                    message
-
-
-
-                )
-
-
-
-            );
-
-
-
-
-
-
-        }
-
-        finally {
-
-
-
-            setIsLoading(false);
-
-
-
-        }
-
-
-
-
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-    function clearChat(){
-
-
-
-
-
-        setMessages([]);
-
-
-
-
-
-        localStorage.removeItem(
-
-            STORAGE_KEY
+            conversation
 
         );
 
@@ -529,12 +603,650 @@ export function useChat() {
 
 
 
-    return {
 
+
+    async function generateAIResponse(
+
+        sessionId:string,
+
+        conversation:ChatMessage[]
+
+    ){
+
+
+
+        setIsLoading(true);
+
+
+
+
+
+
+
+        try{
+
+
+
+
+
+            const response = await sendMessage(
+
+                conversation
+
+            );
+
+
+
+
+
+
+
+
+            const assistantMessage:ChatMessage={
+
+
+
+                id:crypto.randomUUID(),
+
+
+
+                role:"assistant",
+
+
+
+                content:response,
+
+
+
+                timestamp:Date.now(),
+
+
+
+                sessionId
+
+
+
+            };
+
+
+
+
+
+
+
+            const updatedConversation=[
+
+
+                ...conversation,
+
+
+                assistantMessage
+
+
+            ];
+
+
+
+
+
+
+
+            updateMessages(
+
+                sessionId,
+
+                updatedConversation
+
+            );
+
+
+
+
+
+
+
+
+
+
+
+
+
+            /*
+                AI Title Generation
+            */
+
+
+            const currentSession = sessions.find(
+
+                session=>
+
+                session.id===sessionId
+
+            );
+
+
+
+
+
+
+            if(
+
+                currentSession &&
+
+                currentSession.title==="New Chat" &&
+
+                conversation.length===1
+
+            ){
+
+
+
+                const aiTitle = await generateChatTitle(
+
+                    updatedConversation
+
+                );
+
+
+
+
+
+
+
+                setSessions(prev=>
+
+
+
+                    prev.map(session=>
+
+
+
+                        session.id===sessionId
+
+
+
+                        ?
+
+
+
+                        {
+
+
+                            ...session,
+
+
+                            title:aiTitle,
+
+
+                            updatedAt:Date.now()
+
+
+                        }
+
+
+
+                        :
+
+
+
+                        session
+
+
+
+                    )
+
+
+
+                );
+
+
+
+            }
+
+
+
+
+
+
+
+
+        }
+
+
+        catch(error){
+
+
+
+            console.error(
+
+                "Medha AI Error:",
+
+                error
+
+            );
+
+
+
+
+
+
+
+            updateMessages(
+
+                sessionId,
+
+                [
+
+                    ...conversation,
+
+                    {
+
+
+                        id:crypto.randomUUID(),
+
+
+                        role:"assistant",
+
+
+                        content:
+
+                        "Sorry, I could not connect to Medha Chat right now.",
+
+
+                        timestamp:Date.now(),
+
+
+                        sessionId
+
+
+                    }
+
+
+                ]
+
+            );
+
+
+
+        }
+
+
+
+
+
+
+        finally{
+
+
+            setIsLoading(false);
+
+
+        }
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+    async function regenerateResponse(
+
+        assistantId:string
+
+    ){
+
+
+
+        const index = messages.findIndex(
+
+            message=>
+
+            message.id===assistantId
+
+        );
+
+
+
+
+
+        if(index===-1)
+
+            return;
+
+
+
+
+
+
+
+        await generateAIResponse(
+
+            activeSessionId,
+
+            messages.slice(
+
+                0,
+
+                index
+
+            )
+
+        );
+
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function createNewChat(){
+
+
+
+        const newSession=createSession();
+
+
+
+
+
+        setSessions(prev=>[
+
+            newSession,
+
+            ...prev
+
+        ]);
+
+
+
+
+
+        setActiveSessionId(
+
+            newSession.id
+
+        );
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+    function switchChat(
+
+        id:string
+
+    ){
+
+
+        setActiveSessionId(id);
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+    function deleteChat(
+
+        id:string
+
+    ){
+
+
+
+        setSessions(prev=>{
+
+
+            const remaining = prev.filter(
+
+                session=>
+
+                session.id!==id
+
+            );
+
+
+
+
+
+
+            if(
+
+                remaining.length===0
+
+            ){
+
+
+
+                const fresh=createSession();
+
+
+
+                setActiveSessionId(
+
+                    fresh.id
+
+                );
+
+
+
+                return [
+
+                    fresh
+
+                ];
+
+            }
+
+
+
+
+
+
+
+            if(
+
+                id===activeSessionId
+
+            ){
+
+
+
+                setActiveSessionId(
+
+                    remaining[0].id
+
+                );
+
+
+            }
+
+
+
+
+
+            return remaining;
+
+
+
+        });
+
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+    function renameChat(
+
+        id:string,
+
+        title:string
+
+    ){
+
+
+
+        if(!title.trim())
+
+            return;
+
+
+
+
+
+
+        setSessions(prev=>
+
+
+
+            prev.map(session=>
+
+
+
+                session.id===id
+
+
+
+                ?
+
+
+
+                {
+
+
+                    ...session,
+
+
+                    title:title.trim(),
+
+
+                    updatedAt:Date.now()
+
+
+                }
+
+
+
+                :
+
+
+
+                session
+
+
+
+            )
+
+
+
+        );
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function clearChat(){
+
+
+
+        if(!activeSessionId)
+
+            return;
+
+
+
+
+
+        updateMessages(
+
+            activeSessionId,
+
+            []
+
+        );
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+    return{
+
+
+        sessions,
+
+
+        activeSessionId,
 
 
         messages,
-
 
 
         isLoading,
@@ -544,13 +1256,26 @@ export function useChat() {
         sendUserMessage,
 
 
+        regenerateResponse,
 
-        clearChat,
 
+
+        createNewChat,
+
+
+        switchChat,
+
+
+        deleteChat,
+
+
+        renameChat,
+
+
+        clearChat
 
 
     };
-
 
 
 }

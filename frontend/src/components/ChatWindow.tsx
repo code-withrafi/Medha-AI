@@ -1,9 +1,19 @@
-import { useEffect, useRef } from "react";
+import {
+    useEffect,
+    useRef
+} from "react";
+
 
 import MessageBubble from "./MessageBubble";
+
 import WelcomeScreen from "./WelcomeScreen";
 
+
 import type { ChatMessage } from "../types/chat";
+
+
+
+
 
 
 
@@ -14,10 +24,34 @@ interface ChatWindowProps {
 
     messages: ChatMessage[];
 
-    isLoading: boolean;
+
+    isLoading:boolean;
+
+
+
+    onSuggestionClick:
+
+    (
+
+        message:string
+
+    )=>void;
+
+
+
+
+    onRegenerate:
+
+    (
+
+        id:string
+
+    )=>void;
+
 
 
 }
+
 
 
 
@@ -30,10 +64,15 @@ function ChatWindow({
 
     messages,
 
-    isLoading
+    isLoading,
+
+    onSuggestionClick,
+
+    onRegenerate
 
 
-}: ChatWindowProps) {
+}:ChatWindowProps){
+
 
 
 
@@ -46,19 +85,49 @@ function ChatWindow({
 
 
 
-    useEffect(() => {
+
+    /*
+        Scroll to latest message
+    */
+
+
+    function scrollToBottom(){
+
 
 
         bottomRef.current?.scrollIntoView({
 
+            behavior:"smooth",
 
-            behavior: "smooth"
-
+            block:"end"
 
         });
 
 
-    }, [messages, isLoading]);
+
+    }
+
+
+
+
+
+
+
+
+
+    useEffect(()=>{
+
+
+
+        scrollToBottom();
+
+
+
+    },[messages,isLoading]);
+
+
+
+
 
 
 
@@ -72,14 +141,16 @@ function ChatWindow({
 
 
 
-
         <main
 
 
+
             className="
+
             flex-1
+
             overflow-y-auto
-            py-4
+
             "
 
         >
@@ -89,16 +160,29 @@ function ChatWindow({
 
 
 
+
             <div
 
 
+
                 className="
+
                 max-w-5xl
-                mx-auto
+
                 w-full
-                h-full
+
+                mx-auto
+
+                min-h-full
+
                 flex
+
                 flex-col
+
+                px-4
+
+                py-6
+
                 "
 
             >
@@ -110,43 +194,126 @@ function ChatWindow({
 
 
 
+
+
+                {/* ======================
+                    Welcome Screen
+                ======================= */}
+
+
+
                 {
 
-                    messages.length === 0 ? (
+                    messages.length===0
 
-
-                        <WelcomeScreen />
-
-
-                    ) : (
+                    ?
 
 
 
-                        messages.map((message) => (
+                    (
+
+                        <WelcomeScreen
 
 
 
-                            <MessageBubble
+                            onSuggestionClick={
+
+                                onSuggestionClick
+
+                            }
 
 
 
-                                key={message.id}
+                        />
+
+                    )
 
 
 
-                                message={message}
+                    :
 
 
 
-                            />
+                    (
 
 
 
-                        ))
+                        <div
+
+
+
+                            className="
+
+                            flex
+
+                            flex-col
+
+                            gap-4
+
+                            "
+
+                        >
+
+
+
+
+                            {
+
+                                messages.map(
+
+                                    message=>(
+
+
+
+                                        <MessageBubble
+
+
+
+                                            key={
+
+                                                message.id
+
+                                            }
+
+
+
+                                            message={
+
+                                                message
+
+                                            }
+
+
+
+                                            onRegenerate={
+
+                                                onRegenerate
+
+                                            }
+
+
+
+                                        />
+
+
+                                    )
+
+                                )
+
+
+
+                            }
+
+
+
+
+                        </div>
 
 
 
                     )
+
+
 
                 }
 
@@ -155,6 +322,18 @@ function ChatWindow({
 
 
 
+
+
+
+
+
+
+
+
+
+                {/* ======================
+                    AI Thinking State
+                ======================= */}
 
 
 
@@ -168,13 +347,23 @@ function ChatWindow({
                         <div
 
 
+
                             className="
-                            px-4
-                            py-3
-                            opacity-70
+
+                            mt-4
+
                             flex
+
                             items-center
-                            gap-2
+
+                            gap-3
+
+                            px-4
+
+                            py-3
+
+                            opacity-70
+
                             "
 
                         >
@@ -183,13 +372,23 @@ function ChatWindow({
 
 
 
-                            <span>
+                            <span
 
+
+
+                                className="
+
+                                text-sm
+
+                                "
+
+                            >
 
                                 Medha is thinking
 
-
                             </span>
+
+
 
 
 
@@ -200,24 +399,47 @@ function ChatWindow({
                             <div
 
 
+
                                 className="
+
                                 flex
+
                                 gap-1
+
+                                items-center
+
                                 "
 
                             >
 
 
 
-                                <span className="typing-dot"></span>
+                                <span
 
-                                <span className="typing-dot"></span>
+                                    className="typing-dot"
 
-                                <span className="typing-dot"></span>
+                                />
+
+
+
+                                <span
+
+                                    className="typing-dot"
+
+                                />
+
+
+
+                                <span
+
+                                    className="typing-dot"
+
+                                />
 
 
 
                             </div>
+
 
 
 
@@ -242,8 +464,33 @@ function ChatWindow({
 
 
 
-                <div ref={bottomRef} />
 
+
+
+
+
+
+                {/* ======================
+                    Scroll Target
+                ======================= */}
+
+
+
+                <div
+
+
+
+                    ref={bottomRef}
+
+
+
+                    className="
+
+                    h-2
+
+                    "
+
+                />
 
 
 
@@ -264,9 +511,8 @@ function ChatWindow({
 
 
 
-
-
     );
+
 
 
 }

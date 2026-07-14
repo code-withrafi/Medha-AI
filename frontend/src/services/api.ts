@@ -1,9 +1,24 @@
-import axios from "axios";
-import type { ChatMessage } from "../types/chat";
+import axios, {
+    AxiosError
+} from "axios";
+
+
+import type {
+    ChatMessage
+} from "../types/chat";
+
+
+
+
 
 
 
 const API_URL = "http://localhost:8000";
+
+
+
+
+
 
 
 
@@ -13,7 +28,7 @@ const api = axios.create({
 
     headers: {
 
-        "Content-Type": "application/json",
+        "Content-Type":"application/json",
 
     },
 
@@ -23,11 +38,23 @@ const api = axios.create({
 
 
 
+
+
+
+
+// ================================
+// Response Types
+// ================================
+
+
 interface ChatResponse {
 
-    reply?: string;
 
-    error?: string;
+    reply?:string;
+
+
+    error?:string;
+
 
 }
 
@@ -37,36 +64,248 @@ interface ChatResponse {
 
 
 
+
+interface TitleResponse {
+
+
+    title?:string;
+
+
+    error?:string;
+
+
+}
+
+
+
+
+
+
+
+
+interface HealthResponse {
+
+
+    message:string;
+
+
+}
+
+
+
+
+
+
+
+
+
+// ================================
+// Helpers
+// ================================
+
+
+function formatMessages(
+
+    messages:ChatMessage[]
+
+){
+
+
+    return messages.map(message=>({
+
+
+        role:message.role,
+
+
+        content:message.content
+
+
+    }));
+
+
+}
+
+
+
+
+
+
+
+
+
+function getErrorMessage(
+
+    error:unknown
+
+){
+
+
+
+    if(error instanceof AxiosError){
+
+
+
+        return (
+
+            error.response?.data?.detail
+
+            ||
+
+            error.response?.data?.error
+
+            ||
+
+            error.message
+
+        );
+
+
+
+    }
+
+
+
+
+    if(error instanceof Error){
+
+
+        return error.message;
+
+
+    }
+
+
+
+
+    return "Unknown error";
+
+
+
+}
+
+
+
+
+
+
+
+
+
+// ================================
+// Backend Health Check
+// ================================
+
+
+export async function checkBackend()
+
+:Promise<string>{
+
+
+
+    try{
+
+
+
+        const response = await api.get<HealthResponse>(
+
+            "/"
+
+        );
+
+
+
+
+
+        return response.data.message;
+
+
+
+    }
+
+
+
+    catch(error){
+
+
+
+        throw new Error(
+
+            getErrorMessage(error)
+
+        );
+
+
+    }
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+// ================================
+// Send Chat Message
+// ================================
+
+
 export async function sendMessage(
 
-    messages: ChatMessage[]
+    messages:ChatMessage[]
 
-): Promise<string> {
+):Promise<string>{
 
 
 
-    try {
+    try{
+
+
+
+        if(messages.length===0){
+
+
+            throw new Error(
+
+                "Conversation is empty"
+
+            );
+
+
+        }
+
+
+
+
 
 
 
         const response = await api.post<ChatResponse>(
 
+
+
             "/chat",
+
+
 
             {
 
-                messages: messages.map((message)=>({
+
+                messages:
+
+                formatMessages(messages)
 
 
-                    role: message.role,
-
-
-                    content: message.content,
-
-
-                }))
 
             }
+
+
 
         );
 
@@ -75,7 +314,11 @@ export async function sendMessage(
 
 
 
+
+
+
         if(response.data.error){
+
 
 
             throw new Error(
@@ -92,18 +335,25 @@ export async function sendMessage(
 
 
 
-        return response.data.reply ?? "";
 
 
+        return (
 
+            response.data.reply
+
+            ||
+
+            ""
+
+        );
 
 
 
     }
 
+
+
     catch(error){
-
-
 
 
 
@@ -121,9 +371,229 @@ export async function sendMessage(
 
         throw new Error(
 
-            "Unable to connect with Medha Chat"
+            getErrorMessage(error)
 
         );
+
+
+
+    }
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+// ================================
+// AI Powered Chat Title Generator
+// ================================
+
+
+export async function generateChatTitle(
+
+    messages:ChatMessage[]
+
+):Promise<string>{
+
+
+
+
+
+    try{
+
+
+
+        if(messages.length===0){
+
+
+            return "New Chat";
+
+
+        }
+
+
+
+
+
+
+
+
+
+        const response = await api.post<TitleResponse>(
+
+
+
+            "/generate-title",
+
+
+
+            {
+
+
+                messages:
+
+                formatMessages(messages)
+
+
+
+            }
+
+
+
+        );
+
+
+
+
+
+
+
+
+        if(response.data.error){
+
+
+
+            throw new Error(
+
+                response.data.error
+
+            );
+
+
+        }
+
+
+
+
+
+
+
+
+
+        const title = response.data.title?.trim();
+
+
+
+
+
+
+
+
+        return (
+
+            title
+
+            ||
+
+            "New Chat"
+
+        );
+
+
+
+    }
+
+
+
+    catch(error){
+
+
+
+        console.error(
+
+
+
+            "AI Title Generation Error:",
+
+
+
+            error
+
+
+
+        );
+
+
+
+
+
+
+
+
+        /*
+            Smart fallback
+        */
+
+
+
+        const firstUserMessage = messages.find(
+
+
+            message=>
+
+            message.role==="user"
+
+
+
+        );
+
+
+
+
+
+
+
+
+        if(firstUserMessage){
+
+
+
+            const fallback = firstUserMessage.content
+
+                .replace(
+
+                    /[^a-zA-Z0-9\s]/g,
+
+                    ""
+
+                )
+
+                .trim()
+
+                .split(/\s+/)
+
+                .slice(0,5)
+
+                .join(" ");
+
+
+
+
+
+
+            return fallback || "New Chat";
+
+
+
+        }
+
+
+
+
+
+
+
+        return "New Chat";
 
 
 

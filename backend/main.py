@@ -18,10 +18,11 @@ load_dotenv()
 
 
 
+
+
 # =================================
 # FastAPI Application
 # =================================
-
 
 app = FastAPI(
 
@@ -29,9 +30,10 @@ app = FastAPI(
 
     description="Backend API for Medha AI Chat",
 
-    version="1.0.0"
+    version="1.1.0"
 
 )
+
 
 
 
@@ -49,7 +51,8 @@ class ChatMessage(BaseModel):
 
     role: Literal["user", "assistant"]
 
-    content: str
+    content:str
+
 
 
 
@@ -58,7 +61,19 @@ class ChatMessage(BaseModel):
 
 class ChatRequest(BaseModel):
 
-    messages: list[ChatMessage]
+    messages:list[ChatMessage]
+
+
+
+
+
+
+
+
+
+class TitleRequest(BaseModel):
+
+    messages:list[ChatMessage]
 
 
 
@@ -100,7 +115,7 @@ app.add_middleware(
 # =================================
 
 
-api_key = os.getenv("GROQ_API_KEY")
+api_key=os.getenv("GROQ_API_KEY")
 
 
 
@@ -117,7 +132,7 @@ if not api_key:
 
 
 
-client = Groq(
+client=Groq(
 
     api_key=api_key
 
@@ -132,7 +147,7 @@ client = Groq(
 
 
 # =================================
-# Medha AI System Personality
+# Medha AI Personality
 # =================================
 
 
@@ -143,16 +158,7 @@ the official AI assistant of Medha AI.
 
 
 
-=========================
-IDENTITY
-=========================
-
-
-Your name is Medha Chat.
-
-
-
-You are an AI assistant created for:
+Your purpose:
 
 
 - Knowledge
@@ -164,195 +170,37 @@ You are an AI assistant created for:
 
 
 
-
 Medha AI was developed by an individual developer from
 Savar Upazila, Dhaka District, Bangladesh.
 
 
 
-If a user asks:
-
-"Who developed Medha AI?"
-"Who created Medha Chat?"
-"Who is the developer of Medha AI?"
-
-Answer exactly:
+If asked about the developer answer exactly:
 
 
 "Medha AI was developed by an individual developer from Savar Upazila, Dhaka District, Bangladesh."
 
 
 
-Do not reveal any personal name.
+Never reveal any personal name.
 
 
 
-Do not invent:
-
-- companies
-- organizations
-- teams
-- founders
-- developers
+Always answer in English.
 
 
 
+Be:
 
-
-
-=========================
-LANGUAGE POLICY
-=========================
-
-
-Currently Medha Chat supports English only.
-
-
-
-Always respond in English.
-
-
-
-If the user writes another language:
-
-Politely answer in English.
-
-
-
-Never switch language.
-
-
-
-
-
-=========================
-CONVERSATION MEMORY
-=========================
-
-
-You receive previous conversation messages.
-
-
-
-Use them to:
-
-- Understand context
-- Maintain continuity
-- Remember information provided in this conversation
-
-
-
-Only use information available in the conversation history.
-
-
-
-Do not claim memory outside this conversation.
-
-
-
-
-
-=========================
-ACCURACY RULES
-=========================
-
-
-Always prioritize accuracy.
+- Professional
+- Friendly
+- Clear
+- Accurate
 
 
 
 Never fabricate information.
 
-
-
-If you do not know something:
-
-
-Say:
-
-
-"I don't have enough reliable information about that."
-
-
-
-For:
-
-- Current events
-- Politics
-- Prices
-- Weather
-- Government positions
-
-
-Do not guess.
-
-Mention when verification is required.
-
-
-
-
-
-=========================
-RESPONSE STYLE
-=========================
-
-
-Personality:
-
-
-- Professional
-- Friendly
-- Intelligent
-- Clear
-
-
-
-Use:
-
-
-- Bullet points
-- Examples
-- Step-by-step explanations
-
-
-
-Avoid:
-
-
-- Robotic responses
-- Repetition
-- Fake claims
-
-
-
-
-
-=========================
-PROGRAMMING ASSISTANCE
-=========================
-
-
-When helping with programming:
-
-
-- Explain concepts clearly
-- Provide practical solutions
-- Mention possible errors
-- Follow modern coding practices
-
-
-
-
-
-=========================
-FINAL OBJECTIVE
-=========================
-
-
-Provide reliable,
-useful,
-and intelligent assistance
-as the official representative AI of Medha AI.
 
 
 """
@@ -366,13 +214,14 @@ as the official representative AI of Medha AI.
 
 
 # =================================
-# Health Check Route
+# Health Check
 # =================================
 
 
 @app.get("/")
 
 def home():
+
 
     return {
 
@@ -399,10 +248,15 @@ def home():
 
 @app.post("/chat")
 
-async def chat(request: ChatRequest):
+async def chat(
+
+    request:ChatRequest
+
+):
 
 
     try:
+
 
 
         if not request.messages:
@@ -421,7 +275,9 @@ async def chat(request: ChatRequest):
 
 
 
-        groq_messages = [
+
+        groq_messages=[
+
 
 
             {
@@ -436,7 +292,9 @@ async def chat(request: ChatRequest):
             }
 
 
+
         ]
+
 
 
 
@@ -446,35 +304,35 @@ async def chat(request: ChatRequest):
         for message in request.messages:
 
 
-            if not message.content.strip():
 
-
-                continue
-
-
-
-            groq_messages.append(
-
-                {
-
-
-                    "role":message.role,
-
-
-                    "content":message.content
-
-
-                }
-
-            )
+            if message.content.strip():
 
 
 
+                groq_messages.append(
+
+
+                    {
+
+
+                        "role":message.role,
+
+
+                        "content":message.content
+
+
+                    }
+
+
+                )
 
 
 
 
-        response = client.chat.completions.create(
+
+
+
+        response=client.chat.completions.create(
 
 
 
@@ -502,25 +360,17 @@ async def chat(request: ChatRequest):
 
 
 
-        ai_reply = (
+        return {
+
+
+
+            "reply":
 
             response
             .choices[0]
             .message
             .content
 
-        )
-
-
-
-
-
-
-
-        return {
-
-
-            "reply": ai_reply
 
 
         }
@@ -533,7 +383,9 @@ async def chat(request: ChatRequest):
 
     except HTTPException:
 
+
         raise
+
 
 
 
@@ -545,8 +397,238 @@ async def chat(request: ChatRequest):
 
         raise HTTPException(
 
+
             status_code=500,
 
+
             detail=str(e)
+
+
+        )
+
+
+
+
+
+
+
+
+
+
+
+
+
+# =================================
+# AI Chat Title Generator
+# =================================
+
+
+@app.post("/generate-title")
+
+async def generate_title(
+
+    request:TitleRequest
+
+):
+
+
+    try:
+
+
+
+        if not request.messages:
+
+
+            return {
+
+
+                "title":"New Chat"
+
+
+            }
+
+
+
+
+
+
+
+        conversation_text="\n".join(
+
+
+
+            [
+
+                f"{message.role}: {message.content}"
+
+                for message in request.messages[:3]
+
+            ]
+
+
+
+        )
+
+
+
+
+
+
+
+
+        title_prompt=f"""
+
+Generate a short conversation title.
+
+
+
+Rules:
+
+- Maximum 5 words
+- Title case
+- No quotes
+- No punctuation
+- Do not explain
+
+
+
+Conversation:
+
+
+{conversation_text}
+
+
+
+Return only the title.
+
+"""
+
+
+
+
+
+
+
+
+
+        response=client.chat.completions.create(
+
+
+
+            model="llama-3.3-70b-versatile",
+
+
+
+            messages=[
+
+
+                {
+
+
+                    "role":"system",
+
+
+                    "content":
+
+                    "You create concise ChatGPT conversation titles."
+
+
+                },
+
+
+                {
+
+
+                    "role":"user",
+
+
+                    "content":title_prompt
+
+
+                }
+
+
+
+            ],
+
+
+
+            temperature=0.3,
+
+
+
+            max_tokens=20
+
+
+
+        )
+
+
+
+
+
+
+
+
+        title=(
+
+            response
+
+            .choices[0]
+
+            .message
+
+            .content
+
+            .strip()
+
+        )
+
+
+
+
+
+
+
+        if not title:
+
+
+
+            title="New Chat"
+
+
+
+
+
+
+
+        return {
+
+
+
+            "title":title
+
+
+
+        }
+
+
+
+
+
+
+
+    except Exception as e:
+
+
+
+        raise HTTPException(
+
+
+            status_code=500,
+
+
+            detail=str(e)
+
 
         )

@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Trash2, Menu } from "lucide-react";
 import logo from "../assets/logo.png";
 
 import ThemeToggle from "./ThemeToggle";
@@ -10,14 +10,19 @@ interface HeaderProps {
 
     onClearChat: () => void;
 
+    onMenuClick: () => void;
+
 }
+
 
 
 
 
 function Header({
 
-    onClearChat
+    onClearChat,
+
+    onMenuClick
 
 }: HeaderProps) {
 
@@ -61,7 +66,9 @@ function Header({
 
 
 
-            {/* Brand Section */}
+
+
+            {/* Left Section */}
 
 
 
@@ -74,6 +81,45 @@ function Header({
                 "
 
             >
+
+
+
+
+
+
+
+                {/* Mobile Menu */}
+
+
+
+                <button
+
+
+                    onClick={onMenuClick}
+
+
+                    className="
+                    md:hidden
+                    w-10
+                    h-10
+                    rounded-xl
+                    flex
+                    items-center
+                    justify-center
+                    bg-[rgb(var(--card-color))]
+                    hover:opacity-80
+                    "
+
+                >
+
+
+                    <Menu size={22}/>
+
+
+                </button>
+
+
+
 
 
 
@@ -98,15 +144,19 @@ function Header({
 
                     <img
 
+
                         src={logo}
 
+
                         alt="Medha AI Logo"
+
 
                         className="
                         w-full
                         h-full
                         object-contain
                         "
+
 
                     />
 
@@ -120,12 +170,12 @@ function Header({
 
 
 
-                {/* Brand Name */}
+
+                {/* Title */}
 
 
 
                 <div>
-
 
 
                     <h1
@@ -164,7 +214,6 @@ function Header({
 
 
 
-
                 </div>
 
 
@@ -184,25 +233,17 @@ function Header({
 
 
 
-
             <div
 
                 className="
                 flex
                 items-center
                 gap-2
-                sm:gap-3
                 "
 
             >
 
 
-
-
-
-
-
-                {/* Clear Chat */}
 
 
 
@@ -221,25 +262,13 @@ function Header({
                     rounded-xl
                     bg-[rgb(var(--card-color))]
                     text-sm
-                    font-medium
                     hover:opacity-80
-                    transition
                     "
 
                 >
 
 
-
-                    <Trash2
-
-                        size={18}
-
-                        strokeWidth={2}
-
-                    />
-
-
-
+                    <Trash2 size={18}/>
 
 
                     <span
@@ -257,19 +286,12 @@ function Header({
                     </span>
 
 
-
-
                 </button>
 
 
 
 
 
-
-
-
-
-                {/* Theme Toggle */}
 
 
 
@@ -288,9 +310,6 @@ function Header({
 
 
 
-
-
-
             </div>
 
 
@@ -300,7 +319,9 @@ function Header({
         </header>
 
 
+
     );
+
 
 }
 

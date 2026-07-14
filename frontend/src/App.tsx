@@ -1,6 +1,16 @@
+import {
+    useState
+} from "react";
+
+
 import Header from "./components/Header";
+
+import Sidebar from "./components/Sidebar";
+
 import ChatWindow from "./components/ChatWindow";
+
 import InputBox from "./components/InputBox";
+
 
 import { useChat } from "./hooks/useChat";
 
@@ -8,22 +18,127 @@ import { useChat } from "./hooks/useChat";
 
 
 
-function App() {
+
+
+
+
+function App(){
+
+
+
 
 
 
     const {
 
+
+        sessions,
+
+
+        activeSessionId,
+
+
         messages,
+
 
         isLoading,
 
+
+
         sendUserMessage,
 
-        clearChat,
+
+        regenerateResponse,
+
+
+
+        createNewChat,
+
+
+        switchChat,
+
+
+        deleteChat,
+
+
+        renameChat,
+
+
+        clearChat
+
 
 
     } = useChat();
+
+
+
+
+
+
+
+
+
+    const [
+
+        sidebarOpen,
+
+        setSidebarOpen
+
+    ] = useState(false);
+
+
+
+
+
+
+
+
+
+
+
+
+    function handleSelectChat(
+
+        id:string
+
+    ){
+
+
+        switchChat(id);
+
+
+        setSidebarOpen(false);
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function handleNewChat(){
+
+
+        createNewChat();
+
+
+        setSidebarOpen(false);
+
+
+    }
+
+
+
+
+
 
 
 
@@ -36,14 +151,22 @@ function App() {
 
 
 
+
         <div
 
+
             className="
-            min-h-screen
+
+            h-screen
+
             flex
-            flex-col
+
+            overflow-hidden
+
             bg-[rgb(var(--bg-color))]
+
             text-[rgb(var(--text-color))]
+
             "
 
         >
@@ -53,14 +176,56 @@ function App() {
 
 
 
-            {/* Header */}
 
 
 
-            <Header
 
 
-                onClearChat={clearChat}
+
+            {/* =========================
+
+                Sidebar
+
+            ========================== */}
+
+
+
+
+            <Sidebar
+
+
+
+
+                sessions={sessions}
+
+
+
+                activeSessionId={activeSessionId}
+
+
+
+                onNewChat={handleNewChat}
+
+
+
+                onSelect={handleSelectChat}
+
+
+
+                onDelete={deleteChat}
+
+
+
+                onRename={renameChat}
+
+
+
+                open={sidebarOpen}
+
+
+
+                onClose={()=>setSidebarOpen(false)}
+
 
 
             />
@@ -73,43 +238,144 @@ function App() {
 
 
 
-            {/* Chat Area */}
 
 
 
-            <ChatWindow
 
+            {/* =========================
 
-                messages={messages}
+                Main Content
 
-
-                isLoading={isLoading}
-
-
-            />
+            ========================== */}
 
 
 
 
 
+            <div
+
+
+                className="
+
+                flex-1
+
+                flex
+
+                flex-col
+
+                min-w-0
+
+                h-screen
+
+                "
+
+            >
 
 
 
 
-            {/* Input Area */}
 
 
 
-            <InputBox
+                {/* Header */}
 
 
-                onSend={sendUserMessage}
+
+                <Header
 
 
-                disabled={isLoading}
+
+                    onClearChat={clearChat}
 
 
-            />
+
+                    onMenuClick={()=>setSidebarOpen(true)}
+
+
+
+                />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                {/* Conversation Area */}
+
+
+
+                <ChatWindow
+
+
+
+                    messages={messages}
+
+
+
+                    isLoading={isLoading}
+
+
+
+                    onSuggestionClick={sendUserMessage}
+
+
+
+                    onRegenerate={regenerateResponse}
+
+
+
+                />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                {/* Input */}
+
+
+
+                <InputBox
+
+
+
+                    onSend={sendUserMessage}
+
+
+
+                    disabled={isLoading}
+
+
+
+                />
+
+
+
+
+
+
+
+
+
+            </div>
+
+
 
 
 
@@ -120,11 +386,15 @@ function App() {
 
 
 
+
     );
 
 
-
 }
+
+
+
+
 
 
 

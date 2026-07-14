@@ -10,22 +10,63 @@
 :root {
 
 
-    /* Light Mood */
+    /* ================================
+       Light Mode
+    ================================= */
+
+
+    /* Background */
 
     --bg-color: 251 239 239;
 
-    --card-color: 245 203 203;
+
+    /* Text */
 
     --text-color: 9 20 19;
 
 
 
-    /* Transition */
+    /*
+        Card / Glass Color
 
-    --transition-speed: 0.3s;
+        #B4E1EB
+
+    */
+
+
+    --card-color: 180 225 235;
+
+
+    /*
+        Card Transparency
+
+        35%
+
+    */
+
+
+    --card-opacity:0.35;
+
+
+
+    /*
+        Glass Border
+
+    */
+
+
+    --glass-border:
+
+    rgba(180,225,235,0.45);
+
+
+
+    --transition-speed:0.3s;
 
 
 }
+
+
 
 
 
@@ -33,21 +74,33 @@
 
 
 /* =================================
-   Dark Mood Variables
+   Dark Mode Variables
 ================================= */
 
 
 .dark {
 
 
-    --bg-color: 0 0 0;
+    --bg-color:0 0 0;
 
-    --card-color: 68 68 78;
 
-    --text-color: 238 238 238;
+    --card-color:68 68 78;
+
+
+    --card-opacity:1;
+
+
+    --glass-border:
+
+    rgba(255,255,255,0.12);
+
+
+
+    --text-color:238 238 238;
 
 
 }
+
 
 
 
@@ -63,33 +116,27 @@
 
 * {
 
-    box-sizing: border-box;
+    box-sizing:border-box;
 
 }
-
 
 
 
 html {
 
-
-    scroll-behavior: smooth;
-
+    scroll-behavior:smooth;
 
 }
-
-
-
 
 
 
 body {
 
 
-    margin: 0;
+    margin:0;
 
 
-    min-height: 100vh;
+    min-height:100vh;
 
 
 
@@ -111,21 +158,15 @@ body {
 
 
 
-
-
     background:
 
     rgb(var(--bg-color));
 
 
 
-
-
     color:
 
     rgb(var(--text-color));
-
-
 
 
 
@@ -149,7 +190,7 @@ body {
 #root {
 
 
-    min-height: 100vh;
+    min-height:100vh;
 
 
 }
@@ -163,7 +204,7 @@ body {
 
 
 /* =================================
-   Smooth Theme Transition
+   Global Transition
 ================================= */
 
 
@@ -181,7 +222,13 @@ div {
     color var(--transition-speed) ease,
 
 
-    opacity var(--transition-speed) ease;
+    border-color var(--transition-speed) ease,
+
+
+    opacity var(--transition-speed) ease,
+
+
+    transform var(--transition-speed) ease;
 
 
 }
@@ -195,14 +242,168 @@ div {
 
 
 /* =================================
-   Markdown Styling
+   Selection
+================================= */
+
+
+::selection {
+
+
+    background:
+
+    rgb(var(--text-color));
+
+
+    color:
+
+    rgb(var(--bg-color));
+
+
+}
+
+
+
+
+
+
+
+
+
+/* =================================
+   Glass Card Utility
+================================= */
+
+
+.glass-card {
+
+
+    background:
+
+    rgba(
+
+        var(--card-color),
+
+        var(--card-opacity)
+
+    );
+
+
+
+    border:
+
+    1px solid var(--glass-border);
+
+
+
+    backdrop-filter:
+
+    blur(18px);
+
+
+
+    -webkit-backdrop-filter:
+
+    blur(18px);
+
+
+}
+
+
+
+
+
+
+
+
+
+/* =================================
+   Welcome Animation
+================================= */
+
+
+@keyframes fadeIn {
+
+
+    from {
+
+
+        opacity:0;
+
+
+        transform:
+
+        translateY(12px);
+
+
+    }
+
+
+    to {
+
+
+        opacity:1;
+
+
+        transform:
+
+        translateY(0);
+
+
+    }
+
+
+}
+
+
+
+
+
+.animate-fadeIn {
+
+
+    animation:
+
+    fadeIn .5s ease-out;
+
+
+}
+
+
+
+
+
+
+
+
+
+/* =================================
+   Markdown Base
 ================================= */
 
 
 .prose {
 
 
-    color: inherit;
+    color:inherit;
+
+
+    max-width:none;
+
+
+}
+
+
+
+
+
+
+.prose p {
+
+
+    margin-top:.5rem;
+
+
+    margin-bottom:.5rem;
 
 
 }
@@ -214,17 +415,19 @@ div {
 
 
 .prose h1,
+
 .prose h2,
+
 .prose h3 {
 
 
-    font-weight: 700;
+    font-weight:700;
 
 
-    margin-top: 1rem;
+    margin-top:1rem;
 
 
-    margin-bottom: 0.5rem;
+    margin-bottom:.5rem;
 
 
 }
@@ -234,11 +437,10 @@ div {
 
 
 
-
 .prose strong {
 
 
-    font-weight: 700;
+    font-weight:700;
 
 
 }
@@ -252,10 +454,10 @@ div {
 .prose ul {
 
 
-    list-style-type: disc;
+    list-style-type:disc;
 
 
-    padding-left: 1.5rem;
+    padding-left:1.5rem;
 
 
 }
@@ -267,10 +469,10 @@ div {
 .prose ol {
 
 
-    list-style-type: decimal;
+    list-style-type:decimal;
 
 
-    padding-left: 1.5rem;
+    padding-left:1.5rem;
 
 
 }
@@ -282,24 +484,11 @@ div {
 .prose li {
 
 
-    margin-top: 0.25rem;
+    margin-top:.25rem;
 
 
 }
 
-
-
-
-
-
-
-.prose a {
-
-
-    text-decoration: underline;
-
-
-}
 
 
 
@@ -309,7 +498,175 @@ div {
 
 
 /* =================================
-   Code Styling
+   Links
+================================= */
+
+
+.prose a {
+
+
+    text-decoration:underline;
+
+
+    cursor:pointer;
+
+
+}
+
+
+
+
+
+
+
+
+
+/* =================================
+   Blockquote
+================================= */
+
+
+.prose blockquote {
+
+
+    border-left:
+
+    4px solid;
+
+
+
+    padding-left:
+
+    1rem;
+
+
+
+    opacity:.8;
+
+
+
+    font-style:italic;
+
+
+}
+
+
+
+
+
+
+
+
+
+/* =================================
+   Tables
+================================= */
+
+
+.prose table {
+
+
+    width:100%;
+
+
+    border-collapse:collapse;
+
+
+    margin-top:1rem;
+
+
+    margin-bottom:1rem;
+
+
+}
+
+
+
+.prose th {
+
+
+    font-weight:700;
+
+
+    text-align:left;
+
+
+}
+
+
+
+
+
+.prose th,
+
+.prose td {
+
+
+    border:
+
+    1px solid rgba(128,128,128,.3);
+
+
+
+    padding:.5rem;
+
+
+}
+
+
+
+
+
+
+.prose tr:nth-child(even){
+
+
+    background:
+
+    rgba(128,128,128,.08);
+
+
+}
+
+
+
+
+
+
+
+
+
+/* =================================
+   Horizontal Rule
+================================= */
+
+
+.prose hr {
+
+
+    margin-top:1rem;
+
+
+    margin-bottom:1rem;
+
+
+    border-color:
+
+    rgba(128,128,128,.3);
+
+
+}
+
+
+
+
+
+
+
+
+
+/* =================================
+   Inline Code
 ================================= */
 
 
@@ -321,38 +678,37 @@ div {
 
     "Fira Code",
 
-    monospace;
+    "JetBrains Mono",
 
+    monospace;
 
 
 
     background:
 
 
-    rgba(0,0,0,0.1);
-
+    rgba(0,0,0,.12);
 
 
 
     padding:
 
 
-    0.15rem 0.35rem;
-
+    .15rem .35rem;
 
 
 
     border-radius:
 
 
-    0.35rem;
+    .35rem;
 
 
 
     font-size:
 
 
-    0.9em;
+    .9em;
 
 
 }
@@ -363,80 +719,13 @@ div {
 
 
 
-.prose pre {
+.dark .prose code {
 
 
     background:
 
 
-    rgba(0,0,0,0.15);
-
-
-
-
-    padding:
-
-
-    1rem;
-
-
-
-
-
-    border-radius:
-
-
-    0.75rem;
-
-
-
-
-
-    overflow-x:
-
-
-    auto;
-
-
-
-
-
-    margin-top:
-
-
-    0.75rem;
-
-
-
-
-
-    margin-bottom:
-
-
-    0.75rem;
-
-
-}
-
-
-
-
-
-
-.prose pre code {
-
-
-    background:
-
-
-    transparent;
-
-
-
-    padding:
-
-
-    0;
+    rgba(255,255,255,.15);
 
 
 }
@@ -450,17 +739,23 @@ div {
 
 
 /* =================================
-   Dark Mode Markdown
+   Code Blocks
 ================================= */
 
 
-.dark .prose code {
+.prose pre {
 
 
-    background:
+    margin-top:.75rem;
 
 
-    rgba(255,255,255,0.15);
+    margin-bottom:.75rem;
+
+
+    overflow-x:auto;
+
+
+    border-radius:.75rem;
 
 
 }
@@ -470,13 +765,14 @@ div {
 
 
 
-.dark .prose pre {
+
+.prose pre code {
 
 
-    background:
+    background:transparent;
 
 
-    rgba(255,255,255,0.12);
+    padding:0;
 
 
 }
@@ -497,37 +793,27 @@ div {
 .typing-dot {
 
 
-    width: 8px;
+    width:8px;
 
 
-    height: 8px;
+    height:8px;
 
 
     border-radius:50%;
 
 
 
-
     background:
-
 
     currentColor;
 
 
 
-
-
-    opacity:
-
-
-    0.4;
-
-
+    opacity:.4;
 
 
 
     animation:
-
 
     typingAnimation 1.4s infinite;
 
@@ -538,16 +824,9 @@ div {
 
 
 
+.typing-dot:nth-child(2){
 
-
-.typing-dot:nth-child(2) {
-
-
-    animation-delay:
-
-
-    0.2s;
-
+    animation-delay:.2s;
 
 }
 
@@ -555,16 +834,9 @@ div {
 
 
 
+.typing-dot:nth-child(3){
 
-
-.typing-dot:nth-child(3) {
-
-
-    animation-delay:
-
-
-    0.4s;
-
+    animation-delay:.4s;
 
 }
 
@@ -572,55 +844,33 @@ div {
 
 
 
-
-
-
-
-@keyframes typingAnimation {
-
+@keyframes typingAnimation{
 
 
     0%,
+
     60%,
-    100% {
+
+    100%{
 
 
-
-        transform:
-
-
-        translateY(0);
+        transform:translateY(0);
 
 
-
-        opacity:
-
-
-        0.3;
+        opacity:.3;
 
 
     }
 
 
 
+    30%{
 
 
-
-    30% {
-
+        transform:translateY(-5px);
 
 
-        transform:
-
-
-        translateY(-5px);
-
-
-
-        opacity:
-
-
-        1;
+        opacity:1;
 
 
     }
@@ -637,17 +887,39 @@ div {
 
 
 /* =================================
-   Scrollbar
+   Message Animation
 ================================= */
 
 
-::-webkit-scrollbar {
+@keyframes messageAppear{
 
 
-    width:
+    from{
 
 
-    8px;
+        opacity:0;
+
+
+        transform:
+
+        translateY(8px);
+
+
+    }
+
+
+    to{
+
+
+        opacity:1;
+
+
+        transform:
+
+        translateY(0);
+
+
+    }
 
 
 }
@@ -656,20 +928,79 @@ div {
 
 
 
+.message-animation{
+
+
+    animation:
+
+    messageAppear .3s ease-out;
+
+
+}
+
+
+
+
+
+
+
+
+
+/* =================================
+   Scrollbars
+================================= */
+
+
+textarea::-webkit-scrollbar,
+
+::-webkit-scrollbar {
+
+
+    width:8px;
+
+
+}
+
+
+
+
+
+textarea::-webkit-scrollbar-thumb,
+
 ::-webkit-scrollbar-thumb {
 
 
     background:
 
-
     rgb(var(--card-color));
 
 
 
-    border-radius:
+    border-radius:10px;
 
 
-    10px;
+}
+
+
+
+
+
+::-webkit-scrollbar-track {
+
+
+    background:transparent;
+
+
+}
+
+
+
+
+
+::-webkit-scrollbar-thumb:hover {
+
+
+    opacity:.8;
 
 
 }
