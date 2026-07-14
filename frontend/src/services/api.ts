@@ -11,9 +11,25 @@ import type {
 
 
 
+// =================================
+// Backend URL
+// =================================
 
 
-const API_URL = "http://localhost:8000";
+const API_URL = import.meta.env.VITE_API_URL;
+
+
+
+
+
+
+if (!API_URL) {
+
+    throw new Error(
+        "VITE_API_URL is not configured"
+    );
+
+}
 
 
 
@@ -28,7 +44,7 @@ const api = axios.create({
 
     headers: {
 
-        "Content-Type":"application/json",
+        "Content-Type": "application/json",
 
     },
 
@@ -42,52 +58,34 @@ const api = axios.create({
 
 
 
-// ================================
+// =================================
 // Response Types
-// ================================
+// =================================
 
 
 interface ChatResponse {
 
+    reply?: string;
 
-    reply?:string;
-
-
-    error?:string;
-
+    error?: string;
 
 }
-
-
-
-
-
 
 
 
 interface TitleResponse {
 
+    title?: string;
 
-    title?:string;
-
-
-    error?:string;
-
+    error?: string;
 
 }
-
-
-
-
-
 
 
 
 interface HealthResponse {
 
-
-    message:string;
-
+    message: string;
 
 }
 
@@ -99,25 +97,25 @@ interface HealthResponse {
 
 
 
-// ================================
-// Helpers
-// ================================
+// =================================
+// Format Messages
+// =================================
 
 
 function formatMessages(
 
-    messages:ChatMessage[]
+    messages: ChatMessage[]
 
 ){
 
 
-    return messages.map(message=>({
+    return messages.map(message => ({
 
 
-        role:message.role,
+        role: message.role,
 
 
-        content:message.content
+        content: message.content
 
 
     }));
@@ -133,16 +131,19 @@ function formatMessages(
 
 
 
+// =================================
+// Error Handler
+// =================================
+
+
 function getErrorMessage(
 
-    error:unknown
+    error: unknown
 
 ){
 
 
-
     if(error instanceof AxiosError){
-
 
 
         return (
@@ -160,8 +161,8 @@ function getErrorMessage(
         );
 
 
-
     }
+
 
 
 
@@ -177,8 +178,8 @@ function getErrorMessage(
 
 
 
-    return "Unknown error";
 
+    return "Unknown error";
 
 
 }
@@ -191,19 +192,17 @@ function getErrorMessage(
 
 
 
-// ================================
+// =================================
 // Backend Health Check
-// ================================
+// =================================
 
 
 export async function checkBackend()
 
-:Promise<string>{
-
+: Promise<string> {
 
 
     try{
-
 
 
         const response = await api.get<HealthResponse>(
@@ -214,15 +213,11 @@ export async function checkBackend()
 
 
 
-
-
         return response.data.message;
 
 
 
     }
-
-
 
     catch(error){
 
@@ -238,7 +233,6 @@ export async function checkBackend()
     }
 
 
-
 }
 
 
@@ -249,26 +243,23 @@ export async function checkBackend()
 
 
 
-
-
-// ================================
+// =================================
 // Send Chat Message
-// ================================
+// =================================
 
 
 export async function sendMessage(
 
-    messages:ChatMessage[]
+    messages: ChatMessage[]
 
-):Promise<string>{
-
+): Promise<string> {
 
 
     try{
 
 
 
-        if(messages.length===0){
+        if(messages.length === 0){
 
 
             throw new Error(
@@ -289,9 +280,7 @@ export async function sendMessage(
         const response = await api.post<ChatResponse>(
 
 
-
             "/chat",
-
 
 
             {
@@ -302,9 +291,7 @@ export async function sendMessage(
                 formatMessages(messages)
 
 
-
             }
-
 
 
         );
@@ -316,9 +303,7 @@ export async function sendMessage(
 
 
 
-
         if(response.data.error){
-
 
 
             throw new Error(
@@ -329,7 +314,6 @@ export async function sendMessage(
 
 
         }
-
 
 
 
@@ -350,8 +334,6 @@ export async function sendMessage(
 
 
     }
-
-
 
     catch(error){
 
@@ -376,9 +358,7 @@ export async function sendMessage(
         );
 
 
-
     }
-
 
 
 }
@@ -391,21 +371,16 @@ export async function sendMessage(
 
 
 
-
-
-
-// ================================
-// AI Powered Chat Title Generator
-// ================================
+// =================================
+// AI Chat Title Generator
+// =================================
 
 
 export async function generateChatTitle(
 
-    messages:ChatMessage[]
+    messages: ChatMessage[]
 
-):Promise<string>{
-
-
+): Promise<string> {
 
 
 
@@ -413,7 +388,7 @@ export async function generateChatTitle(
 
 
 
-        if(messages.length===0){
+        if(messages.length === 0){
 
 
             return "New Chat";
@@ -427,14 +402,10 @@ export async function generateChatTitle(
 
 
 
-
-
         const response = await api.post<TitleResponse>(
 
 
-
             "/generate-title",
-
 
 
             {
@@ -445,9 +416,7 @@ export async function generateChatTitle(
                 formatMessages(messages)
 
 
-
             }
-
 
 
         );
@@ -458,9 +427,7 @@ export async function generateChatTitle(
 
 
 
-
         if(response.data.error){
-
 
 
             throw new Error(
@@ -479,19 +446,9 @@ export async function generateChatTitle(
 
 
 
-
-        const title = response.data.title?.trim();
-
-
-
-
-
-
-
-
         return (
 
-            title
+            response.data.title?.trim()
 
             ||
 
@@ -503,23 +460,15 @@ export async function generateChatTitle(
 
     }
 
-
-
     catch(error){
 
 
 
         console.error(
 
-
-
             "AI Title Generation Error:",
 
-
-
             error
-
-
 
         );
 
@@ -529,24 +478,18 @@ export async function generateChatTitle(
 
 
 
-
-        /*
-            Smart fallback
-        */
-
+        // fallback title
 
 
         const firstUserMessage = messages.find(
 
 
-            message=>
+            message =>
 
-            message.role==="user"
-
+            message.role === "user"
 
 
         );
-
 
 
 
@@ -560,6 +503,7 @@ export async function generateChatTitle(
 
             const fallback = firstUserMessage.content
 
+
                 .replace(
 
                     /[^a-zA-Z0-9\s]/g,
@@ -568,11 +512,15 @@ export async function generateChatTitle(
 
                 )
 
+
                 .trim()
+
 
                 .split(/\s+/)
 
+
                 .slice(0,5)
+
 
                 .join(" ");
 
@@ -581,8 +529,8 @@ export async function generateChatTitle(
 
 
 
-            return fallback || "New Chat";
 
+            return fallback || "New Chat";
 
 
         }
@@ -596,9 +544,7 @@ export async function generateChatTitle(
         return "New Chat";
 
 
-
     }
-
 
 
 }
